@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PawTrack — Dog Profiles</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🐾</div>
+      <div><span>PawTrack</span><small>Shelter Management</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a class="nav-item active" href="dog-profiles.html"><span class="nav-icon">🐕</span> Dog Profiles</a>
+      <a class="nav-item" href="stray-intake.html"><span class="nav-icon">📋</span> Stray Intake</a>
+      <a class="nav-item" href="vet-records.html"><span class="nav-icon">💉</span> Veterinary Records</a>
+      <a class="nav-item" href="adoptions.html"><span class="nav-icon">💛</span> Adoptions</a>
+      <div class="nav-section-label">Reports</div>
+      <a class="nav-item" href="activities.html"><span class="nav-icon">✅</span> Activities</a>
+      <a class="nav-item" href="analytics.html"><span class="nav-icon">📊</span> Analytics</a>
+      <a class="nav-item" href="admin.html" data-role="admin"><span class="nav-icon">⚙️</span> Admin</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar js-user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name js-user-name">Loading…</div>
+        <div class="user-role js-user-role">—</div>
+      </div>
+      <button class="logout-btn js-logout" title="Sign out">↩</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+      <span class="topbar-title">Dog Profiles</span>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addDogModal')">+ Add Dog</button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Filter bar -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <div class="search-box" style="flex:1;min-width:200px">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="dpSearch" placeholder="Search name or breed…"
+                   oninput="renderDogs()" style="width:100%"/>
+          </div>
+          <div class="tabs" id="statusTabs">
+            <button class="tab-btn active" data-status=""          onclick="setTab(this,'')">All</button>
+            <button class="tab-btn"        data-status="Available" onclick="setTab(this,'Available')">Available</button>
+            <button class="tab-btn"        data-status="Adopted"   onclick="setTab(this,'Adopted')">Adopted</button>
+            <button class="tab-btn"        data-status="Medical"   onclick="setTab(this,'Medical')">Medical</button>
+            <button class="tab-btn"        data-status="Quarantine"onclick="setTab(this,'Quarantine')">Quarantine</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Count -->
+      <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+        <span id="dpCount" style="font-size:.85rem;color:var(--text-muted)"></span>
+      </div>
+
+      <!-- Dog cards grid -->
+      <div class="dogs-grid" id="dogsGrid"></div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Nav -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="dashboard.html"    class="mobile-nav-item"><span class="mn-icon">🏠</span>Home</a>
+    <a href="dog-profiles.html" class="mobile-nav-item active"><span class="mn-icon">🐕</span>Dogs</a>
+    <a href="adoptions.html"    class="mobile-nav-item"><span class="mn-icon">💛</span>Adopt</a>
+    <a href="analytics.html"    class="mobile-nav-item"><span class="mn-icon">📊</span>Stats</a>
+    <a href="activities.html"   class="mobile-nav-item"><span class="mn-icon">✅</span>Tasks</a>
+  </div>
+</nav>
+
+<!-- DETAIL DRAWER -->
+<div class="drawer-overlay" id="dogDrawerOverlay" onclick="closeDrawer('dogDrawer')"></div>
+<div class="drawer" id="dogDrawer">
+  <div class="drawer-header">
+    <span class="modal-title" id="drawerTitle">Dog Detail</span>
+    <button class="modal-close" onclick="closeDrawer('dogDrawer')">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<!-- ADD DOG MODAL -->
+<div class="modal-overlay" id="addDogModal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <span class="modal-title">🐕 Add Dog Profile</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="addDogForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Name <span style="color:var(--danger)">*</span></label>
+            <input type="text" class="form-control" id="adName" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Breed</label>
+            <input type="text" class="form-control" id="adBreed" placeholder="Aspin"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="text" class="form-control" id="adAge" placeholder="e.g. 2 yrs"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sex</label>
+            <select class="form-control" id="adSex"><option>Male</option><option>Female</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Color</label>
+            <input type="text" class="form-control" id="adColor" placeholder="Brown, Black…"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weight (kg)</label>
+            <input type="number" class="form-control" id="adWeight" min="0" step="0.1"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-control" id="adStatus">
+              <option>Available</option><option>Medical</option><option>Quarantine</option><option>Adopted</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Condition</label>
+            <select class="form-control" id="adCondition">
+              <option>Healthy</option><option>Recovered</option>
+              <option>Under Treatment</option><option>Observation</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Intake Date</label>
+            <input type="date" class="form-control" id="adIntake"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Barangay</label>
+            <input type="text" class="form-control" id="adBarangay"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" id="adNotes" rows="2" placeholder="Personality, special needs…"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="saveDog()">💾 Save Dog</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT DOG MODAL -->
+<div class="modal-overlay" id="editDogModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Edit Dog</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edId"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" id="edName"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-control" id="edStatus">
+            <option>Available</option><option>Medical</option><option>Quarantine</option><option>Adopted</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Weight (kg)</label>
+          <input type="number" class="form-control" id="edWeight" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Condition</label>
+          <select class="form-control" id="edCondition">
+            <option>Healthy</option><option>Recovered</option>
+            <option>Under Treatment</option><option>Observation</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" id="edNotes" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="updateDog()">💾 Update</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  PawTrack.requireAuth();
+  initSidebar();
+  initUserBar();
+  initModals();
+
+  let currentStatus = '';
+  document.getElementById('adIntake').value = PawTrack.today();
+
+  function setTab(btn, status) {
+    document.querySelectorAll('#statusTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentStatus = status;
+    renderDogs();
+  }
+
+  function renderDogs() {
+    const q   = document.getElementById('dpSearch').value.toLowerCase();
+    const all = PawTrack.getAll('dogs');
+    const filtered = all.filter(d => {
+      const matchStatus = !currentStatus || d.status === currentStatus;
+      const matchQ = !q || d.name.toLowerCase().includes(q) || d.breed.toLowerCase().includes(q);
+      return matchStatus && matchQ;
+    });
+    document.getElementById('dpCount').textContent = `${filtered.length} dog${filtered.length !== 1 ? 's' : ''} found`;
+
+    document.getElementById('dogsGrid').innerHTML = filtered.length
+      ? filtered.map(d => `
+          <div class="dog-card" onclick="showDetail('${d.id}')">
+            <div class="dog-card-img">${d.emoji}</div>
+            <div class="dog-card-body">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+                <div class="dog-card-name">${d.name}</div>
+                ${statusBadge(d.status)}
+              </div>
+              <div class="dog-card-meta">${d.breed} &bull; ${d.age} &bull; ${d.sex}</div>
+              <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:10px">⚖️ ${d.weight}kg &bull; 📍 ${d.barangay}</div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-secondary btn-sm" style="flex:1"
+                  onclick="event.stopPropagation();showDetail('${d.id}')">View</button>
+                <button class="btn btn-outline btn-sm" style="flex:1"
+                  onclick="event.stopPropagation();editDog('${d.id}')">Edit</button>
+              </div>
+            </div>
+          </div>`).join('')
+      : `<div class="empty-state" style="grid-column:1/-1">
+           <div class="empty-icon">🐾</div>
+           <h3>No dogs found</h3><p>Try a different filter or add a new dog profile.</p>
+         </div>`;
+  }
+
+  function showDetail(id) {
+    const d    = PawTrack.getById('dogs', id);
+    if (!d) return;
+    const vets = PawTrack.getAll('vetRecords').filter(r => r.dogId === id);
+    const acts = PawTrack.getAll('activities').filter(a => a.dogId === id).slice(0,3);
+    document.getElementById('drawerTitle').textContent = `${d.emoji} ${d.name}`;
+    document.getElementById('drawerBody').innerHTML = `
+      <div style="text-align:center;font-size:5rem;margin-bottom:16px">${d.emoji}</div>
+      <div style="text-align:center;margin-bottom:20px">
+        ${statusBadge(d.status)}
+        <span class="badge badge-gray" style="margin-left:6px">${d.condition}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+        <div class="card card-sm"><div style="font-size:.75rem;color:var(--text-muted)">Breed</div><strong>${d.breed}</strong></div>
+        <div class="card card-sm"><div style="font-size:.75rem;color:var(--text-muted)">Age</div><strong>${d.age}</strong></div>
+        <div class="card card-sm"><div style="font-size:.75rem;color:var(--text-muted)">Sex</div><strong>${d.sex}</strong></div>
+        <div class="card card-sm"><div style="font-size:.75rem;color:var(--text-muted)">Weight</div><strong>${d.weight} kg</strong></div>
+        <div class="card card-sm"><div style="font-size:.75rem;color:var(--text-muted)">Color</div><strong>${d.color}</strong></div>
+        <div class="card card-sm"><div style="font-size:.75rem;color:var(--text-muted)">Intake</div><strong>${fmtDate(d.intake)}</strong></div>
+      </div>
+      <div class="card card-sm" style="margin-bottom:16px">
+        <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:4px">📍 Rescued from</div>
+        <strong>${d.barangay}</strong>
+        <span class="badge badge-gray" style="margin-left:6px">${d.rescueMethod}</span>
+      </div>
+      ${d.notes ? `<div class="card card-sm" style="margin-bottom:16px">
+        <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:4px">📝 Notes</div>
+        <p style="font-size:.88rem;color:var(--text)">${d.notes}</p></div>` : ''}
+      <h4 style="margin-bottom:10px">💉 Vet History</h4>
+      ${vets.length ? vets.map(r => `
+        <div class="card card-sm" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-size:.8rem">
+            <strong>${fmtDate(r.date)}</strong>
+            <span style="color:var(--text-muted)">${r.vet}</span>
+          </div>
+          <div style="font-size:.82rem;color:var(--text-muted);margin-top:4px">${r.findings}</div>
+          <div style="font-size:.82rem;margin-top:2px"><strong>Tx:</strong> ${r.treatment}</div>
+        </div>`).join('') : '<p style="font-size:.85rem">No vet records yet.</p>'}
+      <div style="display:flex;gap:8px;margin-top:20px">
+        <button class="btn btn-outline btn-sm" onclick="editDog('${id}');closeDrawer('dogDrawer')">✏️ Edit</button>
+        <a href="vet-records.html" class="btn btn-secondary btn-sm">💉 Vet Records</a>
+        ${d.status === 'Available' ? `<a href="adoptions.html" class="btn btn-primary btn-sm">💛 Adopt</a>` : ''}
+      </div>`;
+    openDrawer('dogDrawer');
+  }
+
+  function editDog(id) {
+    const d = PawTrack.getById('dogs', id);
+    if (!d) return;
+    document.getElementById('edId').value       = d.id;
+    document.getElementById('edName').value     = d.name;
+    document.getElementById('edStatus').value   = d.status;
+    document.getElementById('edWeight').value   = d.weight;
+    document.getElementById('edCondition').value= d.condition;
+    document.getElementById('edNotes').value    = d.notes;
+    openModal('editDogModal');
+  }
+
+  function updateDog() {
+    const id = document.getElementById('edId').value;
+    PawTrack.update('dogs', id, {
+      name:      document.getElementById('edName').value.trim(),
+      status:    document.getElementById('edStatus').value,
+      weight:    parseFloat(document.getElementById('edWeight').value) || 0,
+      condition: document.getElementById('edCondition').value,
+      notes:     document.getElementById('edNotes').value.trim(),
+    });
+    closeModal('editDogModal');
+    showToast('Dog profile updated! 🐾', 'success');
+    renderDogs();
+  }
+
+  function saveDog() {
+    const name = document.getElementById('adName').value.trim();
+    if (!name) { showToast('Dog name is required.', 'warning'); return; }
+    PawTrack.add('dogs', {
+      id:          PawTrack.genId('dog'),
+      name,
+      breed:       document.getElementById('adBreed').value.trim()   || 'Aspin',
+      age:         document.getElementById('adAge').value.trim()     || 'Unknown',
+      sex:         document.getElementById('adSex').value,
+      color:       document.getElementById('adColor').value.trim()   || 'Unknown',
+      weight:      parseFloat(document.getElementById('adWeight').value) || 0,
+      status:      document.getElementById('adStatus').value,
+      condition:   document.getElementById('adCondition').value,
+      intake:      document.getElementById('adIntake').value || PawTrack.today(),
+      barangay:    document.getElementById('adBarangay').value.trim() || '—',
+      rescueMethod:'Reported',
+      notes:       document.getElementById('adNotes').value.trim(),
+      emoji:       '🐕',
+    });
+    closeModal('addDogModal');
+    document.getElementById('addDogForm').reset();
+    document.getElementById('adIntake').value = PawTrack.today();
+    showToast(`${name} added to profiles! 🐾`, 'success');
+    renderDogs();
+  }
+
+  renderDogs();
+</script>
+</body>
+</html>

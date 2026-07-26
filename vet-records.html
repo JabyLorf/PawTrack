@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PawTrack — Veterinary Records</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🐾</div>
+      <div><span>PawTrack</span><small>Shelter Management</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a class="nav-item" href="dog-profiles.html"><span class="nav-icon">🐕</span> Dog Profiles</a>
+      <a class="nav-item" href="stray-intake.html"><span class="nav-icon">📋</span> Stray Intake</a>
+      <a class="nav-item active" href="vet-records.html"><span class="nav-icon">💉</span> Veterinary Records</a>
+      <a class="nav-item" href="adoptions.html"><span class="nav-icon">💛</span> Adoptions</a>
+      <div class="nav-section-label">Reports</div>
+      <a class="nav-item" href="activities.html"><span class="nav-icon">✅</span> Activities</a>
+      <a class="nav-item" href="analytics.html"><span class="nav-icon">📊</span> Analytics</a>
+      <a class="nav-item" href="admin.html" data-role="admin"><span class="nav-icon">⚙️</span> Admin</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar js-user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name js-user-name">Loading…</div>
+        <div class="user-role js-user-role">—</div>
+      </div>
+      <button class="logout-btn js-logout" title="Sign out">↩</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+      <span class="topbar-title">Veterinary Records</span>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="openModal('vetModal')">+ Add Record</button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-icon blue">📄</div>
+          <div><div class="stat-value" id="vTotal">—</div><div class="stat-label">Total Records</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">💉</div>
+          <div><div class="stat-value" id="vVaccinated">—</div><div class="stat-label">Vaccinated Dogs</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">📅</div>
+          <div><div class="stat-value" id="vDueSoon">—</div><div class="stat-label">Visits Due ≤ 30d</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">⚠️</div>
+          <div><div class="stat-value" id="vOverdue">—</div><div class="stat-label">Overdue</div></div>
+        </div>
+      </div>
+
+      <!-- Dog selector -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <label class="form-label" style="margin:0;white-space:nowrap">Filter by Dog:</label>
+          <select class="form-control" id="dogFilter" onchange="renderRecords()" style="width:220px">
+            <option value="">All Dogs</option>
+          </select>
+          <div class="search-box" style="flex:1;min-width:180px">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="vetSearch" placeholder="Search findings or treatment…"
+                   oninput="renderRecords()" style="width:100%"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Records table -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💉 Health Records</span>
+          <span id="vetCount" style="font-size:.82rem;color:var(--text-muted)"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dog</th><th>Date</th><th>Vet</th><th>Findings</th>
+                <th>Treatment</th><th>Weight</th><th>Vaccinated</th><th>Next Visit</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="vetTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Nav -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="dashboard.html"    class="mobile-nav-item"><span class="mn-icon">🏠</span>Home</a>
+    <a href="dog-profiles.html" class="mobile-nav-item"><span class="mn-icon">🐕</span>Dogs</a>
+    <a href="adoptions.html"    class="mobile-nav-item"><span class="mn-icon">💛</span>Adopt</a>
+    <a href="analytics.html"    class="mobile-nav-item"><span class="mn-icon">📊</span>Stats</a>
+    <a href="activities.html"   class="mobile-nav-item"><span class="mn-icon">✅</span>Tasks</a>
+  </div>
+</nav>
+
+<!-- ADD VET RECORD MODAL -->
+<div class="modal-overlay" id="vetModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title">💉 Add Veterinary Record</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="vetForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Dog <span style="color:var(--danger)">*</span></label>
+            <select class="form-control" id="vfDog" required>
+              <option value="">— Select Dog —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date <span style="color:var(--danger)">*</span></label>
+            <input type="date" class="form-control" id="vfDate" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Veterinarian</label>
+            <input type="text" class="form-control" id="vfVet" placeholder="Dr. Name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weight (kg)</label>
+            <input type="number" class="form-control" id="vfWeight" step="0.1" min="0"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Findings <span style="color:var(--danger)">*</span></label>
+          <textarea class="form-control" id="vfFindings" rows="2" required
+                    placeholder="Clinical observations, diagnosis…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Treatment / Medication</label>
+          <textarea class="form-control" id="vfTreatment" rows="2"
+                    placeholder="Medications given, procedures performed…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Vaccinated?</label>
+            <select class="form-control" id="vfVaccinated">
+              <option value="true">Yes</option><option value="false">No</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vaccines Given</label>
+            <input type="text" class="form-control" id="vfVaccines"
+                   placeholder="Rabies, 5-in-1, Bordetella…"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Next Visit Date</label>
+          <input type="date" class="form-control" id="vfNextVisit"/>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="saveVetRecord()">💾 Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW RECORD MODAL -->
+<div class="modal-overlay" id="viewVetModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span class="modal-title">📋 Vet Record Detail</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body" id="viewVetBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  PawTrack.requireAuth();
+  initSidebar();
+  initUserBar();
+  initModals();
+
+  document.getElementById('vfDate').value = PawTrack.today();
+
+  // Populate dog dropdowns
+  PawTrack.getAll('dogs').forEach(d => {
+    ['dogFilter','vfDog'].forEach(selId => {
+      const o = document.createElement('option');
+      o.value = d.id; o.textContent = `${d.emoji} ${d.name}`;
+      document.getElementById(selId).appendChild(o);
+    });
+  });
+
+  function renderRecords() {
+    const dogId  = document.getElementById('dogFilter').value;
+    const q      = document.getElementById('vetSearch').value.toLowerCase();
+    const all    = PawTrack.getAll('vetRecords');
+    const today  = new Date();
+
+    const filtered = all.filter(r => {
+      const matchDog = !dogId || r.dogId === dogId;
+      const matchQ   = !q || r.findings.toLowerCase().includes(q) || r.treatment.toLowerCase().includes(q);
+      return matchDog && matchQ;
+    });
+
+    // Stats
+    const vaccDogs = [...new Set(all.filter(r => r.vaccinated).map(r => r.dogId))];
+    const dueSoon  = all.filter(r => { if (!r.nextVisit) return false; const d = (new Date(r.nextVisit) - today)/86400000; return d >= 0 && d <= 30; });
+    const overdue  = all.filter(r => { if (!r.nextVisit) return false; return new Date(r.nextVisit) < today; });
+    document.getElementById('vTotal').textContent     = all.length;
+    document.getElementById('vVaccinated').textContent= vaccDogs.length;
+    document.getElementById('vDueSoon').textContent   = dueSoon.length;
+    document.getElementById('vOverdue').textContent   = overdue.length;
+    document.getElementById('vetCount').textContent   = `${filtered.length} record(s)`;
+
+    document.getElementById('vetTableBody').innerHTML = filtered.length
+      ? filtered.map(r => {
+          const dog  = PawTrack.getById('dogs', r.dogId);
+          const days = r.nextVisit ? Math.ceil((new Date(r.nextVisit) - today) / 86400000) : null;
+          const visitBadge = days === null ? '—'
+            : days < 0 ? `<span class="badge badge-red">Overdue</span>`
+            : days <= 7 ? `<span class="badge badge-amber">In ${days}d</span>`
+            : `<span class="badge badge-blue">${fmtDate(r.nextVisit)}</span>`;
+          return `<tr>
+            <td><strong>${dog ? dog.emoji+' '+dog.name : r.dogId}</strong></td>
+            <td style="white-space:nowrap">${fmtDate(r.date)}</td>
+            <td style="font-size:.85rem">${r.vet}</td>
+            <td style="font-size:.85rem;max-width:160px;color:var(--text-muted)">${r.findings}</td>
+            <td style="font-size:.85rem;max-width:160px;color:var(--text-muted)">${r.treatment}</td>
+            <td>${r.weight} kg</td>
+            <td>${r.vaccinated ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-gray">No</span>'}</td>
+            <td>${visitBadge}</td>
+            <td><button class="btn btn-secondary btn-sm" onclick="viewRecord('${r.id}')">View</button></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">💉</div><p>No vet records found.</p></div></td></tr>`;
+  }
+
+  function viewRecord(id) {
+    const r   = PawTrack.getById('vetRecords', id);
+    const dog = PawTrack.getById('dogs', r.dogId);
+    document.getElementById('viewVetBody').innerHTML = `
+      <div style="text-align:center;font-size:3rem;margin-bottom:12px">${dog ? dog.emoji : '🐕'}</div>
+      <h3 style="text-align:center;margin-bottom:16px">${dog ? dog.name : '—'}</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div><span class="form-label">Date</span><p style="color:var(--text)">${fmtDate(r.date)}</p></div>
+        <div><span class="form-label">Vet</span><p style="color:var(--text)">${r.vet}</p></div>
+        <div><span class="form-label">Weight</span><p style="color:var(--text)">${r.weight} kg</p></div>
+        <div><span class="form-label">Vaccinated</span><p style="color:var(--text)">${r.vaccinated ? 'Yes' : 'No'}</p></div>
+      </div>
+      ${r.vaccines?.length ? `<div class="form-group"><span class="form-label">Vaccines</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${r.vaccines.map(v=>`<span class="badge badge-green">${v}</span>`).join('')}</div></div>` : ''}
+      <div class="form-group"><span class="form-label">Findings</span><p style="color:var(--text);font-size:.88rem">${r.findings}</p></div>
+      <div class="form-group"><span class="form-label">Treatment</span><p style="color:var(--text);font-size:.88rem">${r.treatment}</p></div>
+      ${r.nextVisit ? `<div class="alert alert-info" style="margin-top:8px">📅 Next visit: <strong>${fmtDate(r.nextVisit)}</strong></div>` : ''}`;
+    openModal('viewVetModal');
+  }
+
+  function saveVetRecord() {
+    const dogId    = document.getElementById('vfDog').value;
+    const date     = document.getElementById('vfDate').value;
+    const findings = document.getElementById('vfFindings').value.trim();
+    if (!dogId || !date || !findings) { showToast('Dog, date, and findings are required.','warning'); return; }
+    const vaccStr = document.getElementById('vfVaccines').value.trim();
+    PawTrack.add('vetRecords', {
+      id:         PawTrack.genId('vet'),
+      dogId,
+      date,
+      vet:        document.getElementById('vfVet').value.trim() || 'Dr. Santos',
+      findings,
+      treatment:  document.getElementById('vfTreatment').value.trim(),
+      weight:     parseFloat(document.getElementById('vfWeight').value) || 0,
+      nextVisit:  document.getElementById('vfNextVisit').value || null,
+      vaccinated: document.getElementById('vfVaccinated').value === 'true',
+      vaccines:   vaccStr ? vaccStr.split(',').map(v => v.trim()) : [],
+    });
+    closeModal('vetModal');
+    document.getElementById('vetForm').reset();
+    document.getElementById('vfDate').value = PawTrack.today();
+    showToast('Vet record saved! 💉', 'success');
+    renderRecords();
+  }
+
+  renderRecords();
+</script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PawTrack — Admin</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🐾</div>
+      <div><span>PawTrack</span><small>Shelter Management</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a class="nav-item" href="dog-profiles.html"><span class="nav-icon">🐕</span> Dog Profiles</a>
+      <a class="nav-item" href="stray-intake.html"><span class="nav-icon">📋</span> Stray Intake</a>
+      <a class="nav-item" href="vet-records.html"><span class="nav-icon">💉</span> Veterinary Records</a>
+      <a class="nav-item" href="adoptions.html"><span class="nav-icon">💛</span> Adoptions</a>
+      <div class="nav-section-label">Reports</div>
+      <a class="nav-item" href="activities.html"><span class="nav-icon">✅</span> Activities</a>
+      <a class="nav-item" href="analytics.html"><span class="nav-icon">📊</span> Analytics</a>
+      <a class="nav-item active" href="admin.html" data-role="admin"><span class="nav-icon">⚙️</span> Admin</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar js-user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name js-user-name">Loading…</div>
+        <div class="user-role js-user-role">—</div>
+      </div>
+      <button class="logout-btn js-logout" title="Sign out">↩</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+      <span class="topbar-title">Admin Panel</span>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Tabs -->
+      <div class="tabs" style="margin-bottom:24px;display:inline-flex" id="adminTabs">
+        <button class="tab-btn active" onclick="switchTab('accounts')">👥 Staff Accounts</button>
+        <button class="tab-btn"        onclick="switchTab('dogs')">🐕 Dogs</button>
+      </div>
+
+      <!-- ===== ACCOUNTS PANEL ===== -->
+      <div id="panelAccounts">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👥 Staff Accounts</span>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="accSearch" placeholder="Search…" oninput="renderAccounts()" style="width:180px"/>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Staff</th><th>Staff ID</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="accTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DOGS PANEL ===== -->
+      <div id="panelDogs" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🐕 All Dogs</span>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="dogAdminSearch" placeholder="Search…" oninput="renderDogAdmin()" style="width:180px"/>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="window.location.href='dog-profiles.html'">+ Add Dog</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Dog</th><th>Breed</th><th>Age</th><th>Sex</th><th>Status</th><th>Barangay</th><th>Intake</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="dogAdminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Nav -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="dashboard.html"    class="mobile-nav-item"><span class="mn-icon">🏠</span>Home</a>
+    <a href="dog-profiles.html" class="mobile-nav-item"><span class="mn-icon">🐕</span>Dogs</a>
+    <a href="adoptions.html"    class="mobile-nav-item"><span class="mn-icon">💛</span>Adopt</a>
+    <a href="analytics.html"    class="mobile-nav-item"><span class="mn-icon">📊</span>Stats</a>
+    <a href="activities.html"   class="mobile-nav-item"><span class="mn-icon">✅</span>Tasks</a>
+  </div>
+</nav>
+
+<!-- EDIT ACCOUNT MODAL -->
+<div class="modal-overlay" id="editAccModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Edit Account</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="eaId"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" id="eaName"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select class="form-control" id="eaRole">
+            <option>Staff</option><option>Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Approval Status</label>
+        <select class="form-control" id="eaApproved">
+          <option value="true">Approved</option>
+          <option value="false">Pending Approval</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reset Password (leave blank to keep current)</label>
+        <input type="password" class="form-control" id="eaPassword" placeholder="New password…"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="saveAccount()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT DOG STATUS MODAL -->
+<div class="modal-overlay" id="editDogStatusModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <span class="modal-title">✏️ Edit Dog Status</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edsDogId"/>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-control" id="edsStatus">
+          <option>Available</option><option>Medical</option><option>Quarantine</option><option>Adopted</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Condition</label>
+        <select class="form-control" id="edsCondition">
+          <option>Healthy</option><option>Recovered</option><option>Under Treatment</option><option>Observation</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="saveDogStatus()">💾 Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title">⚠️ Confirm Delete</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text)" id="confirmMsg">Are you sure?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  PawTrack.requireAuth();
+  PawTrack.requireAdmin();
+  initSidebar();
+  initUserBar();
+  initModals();
+
+  let activeTab = 'accounts';
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('#adminTabs .tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && tab === 'accounts') || (i === 1 && tab === 'dogs'));
+    });
+    document.getElementById('panelAccounts').style.display = tab === 'accounts' ? '' : 'none';
+    document.getElementById('panelDogs').style.display     = tab === 'dogs'     ? '' : 'none';
+    tab === 'accounts' ? renderAccounts() : renderDogAdmin();
+  }
+
+  /* ---- ACCOUNTS ---- */
+  function renderAccounts() {
+    const q    = document.getElementById('accSearch').value.toLowerCase();
+    const all  = PawTrack.getAll('accounts');
+    const me   = PawTrack.currentUser();
+    const list = all.filter(a => !q || a.name.toLowerCase().includes(q) || a.email.toLowerCase().includes(q));
+
+    document.getElementById('accTableBody').innerHTML = list.length
+      ? list.map(a => `<tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;
+                          display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0">
+                ${a.avatar}
+              </div>
+              <div>
+                <div style="font-weight:600">${a.name}${a.id === me?.id ? ' <span class="badge badge-blue">You</span>' : ''}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:.85rem;color:var(--text-muted)">${a.staffId}</td>
+          <td style="font-size:.85rem">${a.email}</td>
+          <td><span class="badge ${a.role==='Admin'?'badge-purple':'badge-gray'}">${a.role}</span></td>
+          <td style="font-size:.83rem;color:var(--text-muted)">${fmtDate(a.joined)}</td>
+          <td><span class="badge ${a.approved?'badge-green':'badge-amber'}">${a.approved?'Active':'Pending'}</span></td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-secondary btn-sm" onclick="editAccount('${a.id}')">Edit</button>
+              ${!a.approved ? `<button class="btn btn-success btn-sm" onclick="approveAccount('${a.id}')">Approve</button>` : ''}
+              ${a.id !== me?.id ? `<button class="btn btn-danger btn-sm" onclick="deleteItem('accounts','${a.id}','Delete account for ${a.name}?',renderAccounts)">Delete</button>` : ''}
+            </div>
+          </td>
+        </tr>`).join('')
+      : `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👥</div><p>No accounts found.</p></div></td></tr>`;
+  }
+
+  function editAccount(id) {
+    const a = PawTrack.getById('accounts', id);
+    document.getElementById('eaId').value       = a.id;
+    document.getElementById('eaName').value     = a.name;
+    document.getElementById('eaRole').value     = a.role;
+    document.getElementById('eaApproved').value = String(a.approved);
+    document.getElementById('eaPassword').value = '';
+    openModal('editAccModal');
+  }
+
+  function saveAccount() {
+    const id       = document.getElementById('eaId').value;
+    const patch    = {
+      name:     document.getElementById('eaName').value.trim(),
+      role:     document.getElementById('eaRole').value,
+      approved: document.getElementById('eaApproved').value === 'true',
+    };
+    const newPwd = document.getElementById('eaPassword').value;
+    if (newPwd) patch.password = newPwd;
+    PawTrack.update('accounts', id, patch);
+    closeModal('editAccModal');
+    showToast('Account updated!', 'success');
+    renderAccounts();
+  }
+
+  function approveAccount(id) {
+    PawTrack.update('accounts', id, { approved: true });
+    showToast('Account approved! ✅', 'success');
+    renderAccounts();
+  }
+
+  /* ---- DOGS ---- */
+  function renderDogAdmin() {
+    const q   = document.getElementById('dogAdminSearch').value.toLowerCase();
+    const all = PawTrack.getAll('dogs');
+    const list = all.filter(d => !q || d.name.toLowerCase().includes(q) || d.breed.toLowerCase().includes(q));
+
+    document.getElementById('dogAdminTableBody').innerHTML = list.length
+      ? list.map(d => `<tr>
+          <td><strong>${d.emoji} ${d.name}</strong></td>
+          <td style="font-size:.85rem;color:var(--text-muted)">${d.breed}</td>
+          <td style="font-size:.85rem">${d.age}</td>
+          <td style="font-size:.85rem">${d.sex}</td>
+          <td>${statusBadge(d.status)}</td>
+          <td style="font-size:.83rem;color:var(--text-muted)">${d.barangay}</td>
+          <td style="font-size:.83rem;color:var(--text-muted)">${fmtDate(d.intake)}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-secondary btn-sm" onclick="editDogStatus('${d.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteItem('dogs','${d.id}','Delete profile for ${d.name}?',renderDogAdmin)">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('')
+      : `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🐾</div><p>No dogs found.</p></div></td></tr>`;
+  }
+
+  function editDogStatus(id) {
+    const d = PawTrack.getById('dogs', id);
+    document.getElementById('edsDogId').value    = d.id;
+    document.getElementById('edsStatus').value   = d.status;
+    document.getElementById('edsCondition').value= d.condition;
+    openModal('editDogStatusModal');
+  }
+
+  function saveDogStatus() {
+    const id = document.getElementById('edsDogId').value;
+    PawTrack.update('dogs', id, {
+      status:    document.getElementById('edsStatus').value,
+      condition: document.getElementById('edsCondition').value,
+    });
+    closeModal('editDogStatusModal');
+    showToast('Dog updated! 🐾', 'success');
+    renderDogAdmin();
+  }
+
+  /* ---- Generic delete ---- */
+  function deleteItem(collection, id, msg, callback) {
+    document.getElementById('confirmMsg').textContent = msg;
+    const btn = document.getElementById('confirmBtn');
+    // Remove old listener by cloning
+    const newBtn = btn.cloneNode(true);
+    btn.parentNode.replaceChild(newBtn, newBtn.parentNode.querySelector('#confirmBtn'));
+    document.getElementById('confirmBtn').addEventListener('click', () => {
+      PawTrack.remove(collection, id);
+      closeModal('confirmModal');
+      showToast('Deleted successfully.', 'danger');
+      callback();
+    });
+    openModal('confirmModal');
+  }
+
+  renderAccounts();
+</script>
+</body>
+</html>

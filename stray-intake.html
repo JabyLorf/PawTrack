@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PawTrack — Stray Intake</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🐾</div>
+      <div><span>PawTrack</span><small>Shelter Management</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a class="nav-item" href="dog-profiles.html"><span class="nav-icon">🐕</span> Dog Profiles</a>
+      <a class="nav-item active" href="stray-intake.html"><span class="nav-icon">📋</span> Stray Intake</a>
+      <a class="nav-item" href="vet-records.html"><span class="nav-icon">💉</span> Veterinary Records</a>
+      <a class="nav-item" href="adoptions.html"><span class="nav-icon">💛</span> Adoptions</a>
+      <div class="nav-section-label">Reports</div>
+      <a class="nav-item" href="activities.html"><span class="nav-icon">✅</span> Activities</a>
+      <a class="nav-item" href="analytics.html"><span class="nav-icon">📊</span> Analytics</a>
+      <a class="nav-item" href="admin.html" data-role="admin"><span class="nav-icon">⚙️</span> Admin</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar js-user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name js-user-name">Loading…</div>
+        <div class="user-role js-user-role">—</div>
+      </div>
+      <button class="logout-btn js-logout" title="Sign out">↩</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+      <span class="topbar-title">Stray Intake</span>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="openModal('intakeModal')">+ Log New Intake</button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Stats row -->
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div><div class="stat-value" id="siTotal">—</div><div class="stat-label">Total Intakes</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">🚨</div>
+          <div><div class="stat-value" id="siRescue">—</div><div class="stat-label">Rescue Operations</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">🤝</div>
+          <div><div class="stat-value" id="siSurrender">—</div><div class="stat-label">Owner Surrenders</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">📞</div>
+          <div><div class="stat-value" id="siReported">—</div><div class="stat-label">Reported Strays</div></div>
+        </div>
+      </div>
+
+      <!-- Filter / Search bar -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <div class="search-box" style="flex:1;min-width:200px">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="intakeSearch" placeholder="Search by location, barangay, dog…"
+                   oninput="renderIntakes()" style="width:100%"/>
+          </div>
+          <select class="form-control" id="methodFilter" onchange="renderIntakes()" style="width:160px">
+            <option value="">All Methods</option>
+            <option>Patrol</option>
+            <option>Reported</option>
+            <option>Rescue</option>
+            <option>Surrender</option>
+          </select>
+          <select class="form-control" id="condFilter" onchange="renderIntakes()" style="width:140px">
+            <option value="">All Conditions</option>
+            <option>Good</option>
+            <option>Fair</option>
+            <option>Poor</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Intake table -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Intake Log</span>
+          <span id="intakeCount" style="font-size:.82rem;color:var(--text-muted)"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Date</th><th>Dog</th><th>Location</th>
+                <th>Barangay</th><th>Condition</th><th>Method</th><th>Officer</th><th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="intakeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Nav -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="dashboard.html"   class="mobile-nav-item"><span class="mn-icon">🏠</span>Home</a>
+    <a href="dog-profiles.html"class="mobile-nav-item"><span class="mn-icon">🐕</span>Dogs</a>
+    <a href="adoptions.html"   class="mobile-nav-item"><span class="mn-icon">💛</span>Adopt</a>
+    <a href="analytics.html"   class="mobile-nav-item"><span class="mn-icon">📊</span>Stats</a>
+    <a href="activities.html"  class="mobile-nav-item"><span class="mn-icon">✅</span>Tasks</a>
+  </div>
+</nav>
+
+<!-- NEW INTAKE MODAL -->
+<div class="modal-overlay" id="intakeModal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <span class="modal-title">📋 Log New Stray Intake</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="intakeForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Dog Name <span style="color:var(--danger)">*</span></label>
+            <input type="text" class="form-control" id="ifDogName" placeholder="e.g. Brownie" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Breed</label>
+            <input type="text" class="form-control" id="ifBreed" placeholder="e.g. Aspin"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age (estimate)</label>
+            <input type="text" class="form-control" id="ifAge" placeholder="e.g. 2 yrs / 6 mos"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sex</label>
+            <select class="form-control" id="ifSex">
+              <option>Male</option><option>Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rescue Location <span style="color:var(--danger)">*</span></label>
+          <input type="text" class="form-control" id="ifLocation" placeholder="Street / Landmark" required/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Barangay <span style="color:var(--danger)">*</span></label>
+            <input type="text" class="form-control" id="ifBarangay" placeholder="Barangay" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date <span style="color:var(--danger)">*</span></label>
+            <input type="date" class="form-control" id="ifDate" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Condition</label>
+            <select class="form-control" id="ifCondition">
+              <option>Good</option><option>Fair</option><option>Poor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rescue Method</label>
+            <select class="form-control" id="ifMethod">
+              <option>Patrol</option><option>Reported</option><option>Rescue</option><option>Surrender</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Responding Officer</label>
+          <input type="text" class="form-control" id="ifOfficer" placeholder="Staff name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" id="ifNotes" rows="2" placeholder="Additional observations…"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="submitIntake()">💾 Save Intake</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  PawTrack.requireAuth();
+  initSidebar();
+  initUserBar();
+  initModals();
+
+  // Pre-fill date
+  document.getElementById('ifDate').value = PawTrack.today();
+
+  function renderIntakes() {
+    const q      = document.getElementById('intakeSearch').value.toLowerCase();
+    const method = document.getElementById('methodFilter').value;
+    const cond   = document.getElementById('condFilter').value;
+    const all    = PawTrack.getAll('intakes');
+
+    const filtered = all.filter(i => {
+      const dog  = PawTrack.getById('dogs', i.dogId);
+      const name = dog ? dog.name.toLowerCase() : '';
+      const matchQ = !q || i.location.toLowerCase().includes(q) ||
+                         i.barangay.toLowerCase().includes(q) || name.includes(q);
+      const matchM = !method || i.rescueMethod === method;
+      const matchC = !cond   || i.condition    === cond;
+      return matchQ && matchM && matchC;
+    });
+
+    // Stats
+    const intakes = PawTrack.getAll('intakes');
+    document.getElementById('siTotal').textContent     = intakes.length;
+    document.getElementById('siRescue').textContent    = intakes.filter(i => i.rescueMethod === 'Rescue').length;
+    document.getElementById('siSurrender').textContent = intakes.filter(i => i.rescueMethod === 'Surrender').length;
+    document.getElementById('siReported').textContent  = intakes.filter(i => i.rescueMethod === 'Reported').length;
+    document.getElementById('intakeCount').textContent = `Showing ${filtered.length} of ${all.length}`;
+
+    const condColor = { Good:'badge-green', Fair:'badge-amber', Poor:'badge-red' };
+    const methColor = { Patrol:'badge-blue', Reported:'badge-purple', Rescue:'badge-red', Surrender:'badge-gray' };
+
+    document.getElementById('intakeTableBody').innerHTML = filtered.length
+      ? filtered.map((i, idx) => {
+          const dog = PawTrack.getById('dogs', i.dogId);
+          return `<tr>
+            <td style="color:var(--text-muted);font-size:.8rem">${idx + 1}</td>
+            <td style="white-space:nowrap">${fmtDate(i.date)}</td>
+            <td><strong>${dog ? dog.emoji + ' ' + dog.name : '—'}</strong></td>
+            <td style="font-size:.85rem">${i.location}</td>
+            <td><span class="badge badge-gray">${i.barangay}</span></td>
+            <td><span class="badge ${condColor[i.condition]||'badge-gray'}">${i.condition}</span></td>
+            <td><span class="badge ${methColor[i.rescueMethod]||'badge-gray'}">${i.rescueMethod}</span></td>
+            <td style="font-size:.85rem">${i.officer}</td>
+            <td style="font-size:.82rem;color:var(--text-muted);max-width:160px">${i.notes}</td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📋</div><p>No intake records found.</p></div></td></tr>`;
+  }
+
+  function submitIntake() {
+    const name     = document.getElementById('ifDogName').value.trim();
+    const location = document.getElementById('ifLocation').value.trim();
+    const barangay = document.getElementById('ifBarangay').value.trim();
+    const date     = document.getElementById('ifDate').value;
+    if (!name || !location || !barangay || !date) {
+      showToast('Please fill in all required fields.', 'warning'); return;
+    }
+    // Create dog profile first
+    const dogId = PawTrack.genId('dog');
+    PawTrack.add('dogs', {
+      id: dogId,
+      name,
+      breed:       document.getElementById('ifBreed').value.trim()     || 'Aspin',
+      age:         document.getElementById('ifAge').value.trim()       || 'Unknown',
+      sex:         document.getElementById('ifSex').value,
+      color:       'Unknown',
+      status:      'Available',
+      weight:      0,
+      condition:   document.getElementById('ifCondition').value,
+      intake:      date,
+      barangay,
+      rescueMethod:document.getElementById('ifMethod').value,
+      notes:       document.getElementById('ifNotes').value.trim(),
+      emoji:       '🐕',
+    });
+    // Log intake record
+    PawTrack.add('intakes', {
+      id:          PawTrack.genId('int'),
+      dogId,
+      date,
+      location,
+      barangay,
+      condition:   document.getElementById('ifCondition').value,
+      rescueMethod:document.getElementById('ifMethod').value,
+      officer:     document.getElementById('ifOfficer').value.trim() || PawTrack.currentUser().name,
+      notes:       document.getElementById('ifNotes').value.trim(),
+    });
+    closeModal('intakeModal');
+    document.getElementById('intakeForm').reset();
+    document.getElementById('ifDate').value = PawTrack.today();
+    showToast(`${name} has been logged successfully! 🐾`, 'success');
+    renderIntakes();
+  }
+
+  renderIntakes();
+</script>
+</body>
+</html>

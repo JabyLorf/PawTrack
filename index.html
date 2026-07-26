@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PawTrack — Find Your Forever Friend</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* Page-specific extras */
+    .dogs-section { background: var(--bg); }
+    .filter-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .filter-bar .search-box input { width: 280px; }
+    .filter-chip {
+      padding: 6px 16px; border-radius: 99px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      font-size: .82rem; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; transition: all .2s;
+    }
+    .filter-chip.active, .filter-chip:hover {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .adopt-cta {
+      background: linear-gradient(135deg,#1e3a8a,#2563eb);
+      color:#fff; text-align:center; padding:56px 32px;
+    }
+    .adopt-cta h2 { color:#fff; margin-bottom:12px; }
+    .adopt-cta p  { color:rgba(255,255,255,.82); max-width:480px; margin:0 auto 28px; }
+    /* Adopt form in modal */
+    #adoptDogName { font-weight:700; color:var(--primary); }
+  </style>
+</head>
+<body class="public-body">
+
+<!-- ===== NAV ===== -->
+<nav class="pub-nav">
+  <div class="pub-nav-logo">
+    <div class="logo-icon">🐾</div>
+    <span>PawTrack</span>
+  </div>
+  <div class="pub-nav-links">
+    <a href="#dogs">Browse Dogs</a>
+    <a href="#about" class="hide-mobile">About Us</a>
+    <a href="login.html" class="btn btn-outline btn-sm">Staff Login</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <span class="hero-badge">🐾 Happy Paws Animal Shelter</span>
+  <h1>Every Dog Deserves<br>a Loving Home</h1>
+  <p>We rescue, rehabilitate, and rehome stray dogs in Quezon City. Help us give them a second chance.</p>
+  <div class="hero-actions">
+    <button class="hero-btn-white" onclick="scrollTo('#dogs')">🐶 Meet Our Dogs</button>
+    <button class="hero-btn-outline" onclick="openModal('adoptModal')">💛 I Want to Adopt</button>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="hero-stat-val" id="heroTotal">—</div>
+      <div class="hero-stat-lbl">Dogs in our care</div>
+    </div>
+    <div>
+      <div class="hero-stat-val" id="heroAvailable">—</div>
+      <div class="hero-stat-lbl">Available for adoption</div>
+    </div>
+    <div>
+      <div class="hero-stat-val" id="heroAdopted">—</div>
+      <div class="hero-stat-lbl">Successfully adopted</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DOGS SECTION ===== -->
+<section class="dogs-section" id="dogs">
+  <div class="section">
+    <div class="section-header">
+      <h2>Dogs Available for Adoption</h2>
+      <p>All our dogs are health-checked, vaccinated (where possible), and ready for a loving home.</p>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="dogSearch" placeholder="Search by name or breed…" oninput="filterDogs()"/>
+      </div>
+      <button class="filter-chip active" data-filter="all"    onclick="setFilter(this,'all')">All</button>
+      <button class="filter-chip"        data-filter="Male"   onclick="setFilter(this,'Male')">Male</button>
+      <button class="filter-chip"        data-filter="Female" onclick="setFilter(this,'Female')">Female</button>
+    </div>
+
+    <div class="dogs-grid" id="dogsGrid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about" style="background:var(--surface)">
+  <div class="section">
+    <div class="about-grid">
+      <div class="about-info">
+        <h2>About Happy Paws Shelter</h2>
+        <p>Happy Paws is a local government-supported animal shelter in Quezon City dedicated to the welfare of stray and abandoned dogs. Since 2018, we've rescued over 600 animals and placed more than 400 in loving homes.</p>
+        <p>Our team of licensed veterinarians, animal welfare officers, and dedicated volunteers work tirelessly to ensure every animal in our care gets the health, nutrition, and love they deserve.</p>
+        <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+          <div class="card card-sm" style="text-align:center;flex:1;min-width:100px;">
+            <div style="font-size:1.8rem;font-weight:800;color:var(--primary)">600+</div>
+            <div style="font-size:.8rem;color:var(--text-muted)">Animals Rescued</div>
+          </div>
+          <div class="card card-sm" style="text-align:center;flex:1;min-width:100px;">
+            <div style="font-size:1.8rem;font-weight:800;color:var(--success)">400+</div>
+            <div style="font-size:.8rem;color:var(--text-muted)">Adopted</div>
+          </div>
+          <div class="card card-sm" style="text-align:center;flex:1;min-width:100px;">
+            <div style="font-size:1.8rem;font-weight:800;color:var(--accent)">6 yrs</div>
+            <div style="font-size:.8rem;color:var(--text-muted)">In Service</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:16px;">📍 Contact Us</h3>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <span>123 Kalayaan Ave., Quezon City, Metro Manila</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <span>(02) 8123-4567 / 0917-123-4567</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <span>adopt@happypaws.ph</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <span>Mon–Sat: 8:00 AM – 5:00 PM</span>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0"/>
+        <p style="font-size:.83rem;">Walk-ins welcome! Bring a valid ID and proof of address when visiting for adoption.</p>
+        <button class="btn btn-primary btn-full" style="margin-top:14px" onclick="openModal('adoptModal')">
+          💛 Apply to Adopt
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ADOPT CTA ===== -->
+<div class="adopt-cta">
+  <h2>Ready to Change a Life?</h2>
+  <p>Fill out our quick adoption inquiry form and our team will reach out to schedule a meet-and-greet.</p>
+  <button class="hero-btn-white" onclick="openModal('adoptModal')">🐾 Start Adoption Inquiry</button>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="pub-footer">
+  <p>© 2025 Happy Paws Animal Shelter — PawTrack Management System</p>
+  <p style="margin-top:6px;">Built with ❤️ for the dogs of Quezon City</p>
+</footer>
+
+<!-- ===== DOG DETAIL MODAL ===== -->
+<div class="modal-overlay" id="dogDetailModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span class="modal-title" id="ddTitle">Dog Profile</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body" id="ddBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" data-modal-close>Close</button>
+      <button class="btn btn-primary btn-sm" id="ddAdoptBtn">💛 Apply to Adopt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADOPTION INQUIRY MODAL ===== -->
+<div class="modal-overlay" id="adoptModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🐾 Adoption Inquiry</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-info" style="margin-bottom:16px">
+        ℹ️ Fill out this form and our team will contact you within 1–2 business days.
+      </div>
+      <form id="adoptForm" novalidate>
+        <div class="form-group">
+          <label class="form-label">Full Name <span style="color:var(--danger)">*</span></label>
+          <input type="text" class="form-control" id="adpName" placeholder="Your full name" required/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email <span style="color:var(--danger)">*</span></label>
+            <input type="email" class="form-control" id="adpEmail" placeholder="you@email.com" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone <span style="color:var(--danger)">*</span></label>
+            <input type="tel" class="form-control" id="adpPhone" placeholder="09xxxxxxxxx" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Home Address <span style="color:var(--danger)">*</span></label>
+          <input type="text" class="form-control" id="adpAddress" placeholder="City / Municipality" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Dog (optional)</label>
+          <select class="form-control" id="adpDog">
+            <option value="">— No preference / Open to any —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Why do you want to adopt? <span style="color:var(--danger)">*</span></label>
+          <textarea class="form-control" id="adpReason" rows="3" placeholder="Tell us about your home environment, lifestyle, and why you'd like to adopt…" required></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="submitAdoption()">💛 Submit Inquiry</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let currentFilter = 'all';
+  let selectedDogId = null;
+
+  /* ---- Hero Stats ---- */
+  const s = PawTrack.stats();
+  document.getElementById('heroTotal').textContent     = s.totalDogs;
+  document.getElementById('heroAvailable').textContent = s.available;
+  document.getElementById('heroAdopted').textContent   = s.adopted;
+
+  /* ---- Populate dog select in adopt form ---- */
+  PawTrack.availableDogs().forEach(d => {
+    const o = document.createElement('option');
+    o.value = d.id; o.textContent = `${d.emoji} ${d.name} — ${d.breed}`;
+    document.getElementById('adpDog').appendChild(o);
+  });
+
+  /* ---- Render dog grid ---- */
+  function renderDogs() {
+    const q   = document.getElementById('dogSearch').value.toLowerCase();
+    const all = PawTrack.availableDogs();
+    const filtered = all.filter(d => {
+      const matchFilter = currentFilter === 'all' || d.sex === currentFilter;
+      const matchSearch = !q || d.name.toLowerCase().includes(q) || d.breed.toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+
+    const grid = document.getElementById('dogsGrid');
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">🐾</div>
+        <h3>No dogs found</h3><p>Try adjusting your search or filters.</p>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map(d => `
+      <div class="dog-card" onclick="showDogDetail('${d.id}')">
+        <div class="dog-card-img">${d.emoji}</div>
+        <div class="dog-card-body">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div class="dog-card-name">${d.name}</div>
+            <span class="badge badge-green">Available</span>
+          </div>
+          <div class="dog-card-meta">${d.breed} &bull; ${d.age} &bull; ${d.sex}</div>
+          <div style="font-size:.8rem;color:var(--text-muted)">📍 ${d.barangay}</div>
+          <button class="btn btn-primary btn-sm btn-full" style="margin-top:12px"
+            onclick="event.stopPropagation();preSelectDog('${d.id}')">
+            💛 I Want to Adopt
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterDogs()    { renderDogs(); }
+  function setFilter(btn, val) {
+    document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = val;
+    renderDogs();
+  }
+
+  /* ---- Dog detail modal ---- */
+  function showDogDetail(id) {
+    const d = PawTrack.getById('dogs', id);
+    if (!d) return;
+    selectedDogId = id;
+    document.getElementById('ddTitle').textContent = `${d.emoji} ${d.name}`;
+    document.getElementById('ddBody').innerHTML = `
+      <div style="text-align:center;font-size:5rem;margin-bottom:16px">${d.emoji}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div><span class="form-label">Breed</span><p style="color:var(--text)">${d.breed}</p></div>
+        <div><span class="form-label">Age</span><p style="color:var(--text)">${d.age}</p></div>
+        <div><span class="form-label">Sex</span><p style="color:var(--text)">${d.sex}</p></div>
+        <div><span class="form-label">Color</span><p style="color:var(--text)">${d.color}</p></div>
+        <div><span class="form-label">Weight</span><p style="color:var(--text)">${d.weight} kg</p></div>
+        <div><span class="form-label">Condition</span><p style="color:var(--text)">${d.condition}</p></div>
+      </div>
+      <div class="form-group">
+        <span class="form-label">About ${d.name}</span>
+        <p style="color:var(--text);font-size:.9rem">${d.notes}</p>
+      </div>
+      <div class="alert alert-success">✔ Health-checked &nbsp;|&nbsp; 📍 From ${d.barangay}</div>`;
+    document.getElementById('ddAdoptBtn').onclick = () => {
+      closeModal('dogDetailModal');
+      preSelectDog(id);
+    };
+    openModal('dogDetailModal');
+  }
+
+  function preSelectDog(id) {
+    document.getElementById('adpDog').value = id;
+    openModal('adoptModal');
+  }
+
+  /* ---- Submit adoption inquiry ---- */
+  function submitAdoption() {
+    const name    = document.getElementById('adpName').value.trim();
+    const email   = document.getElementById('adpEmail').value.trim();
+    const phone   = document.getElementById('adpPhone').value.trim();
+    const address = document.getElementById('adpAddress').value.trim();
+    const reason  = document.getElementById('adpReason').value.trim();
+    const dogId   = document.getElementById('adpDog').value;
+    if (!name || !email || !phone || !address || !reason) {
+      showToast('Please fill in all required fields.', 'warning'); return;
+    }
+    PawTrack.add('adoptions', {
+      id: PawTrack.genId('adp'),
+      dogId:     dogId || '',
+      applicant: name, email, phone, address,
+      reason, status: 'Pending',
+      date: PawTrack.today(),
+      source: 'guest',
+    });
+    closeModal('adoptModal');
+    document.getElementById('adoptForm').reset();
+    showToast(`Thank you, ${name}! We'll be in touch soon. 🐾`, 'success', 5000);
+  }
+
+  function scrollTo(sel) {
+    const el = document.querySelector(sel);
+    if (el) el.scrollIntoView({ behavior:'smooth' });
+  }
+
+  initModals();
+  renderDogs();
+</script>
+</body>
+</html>

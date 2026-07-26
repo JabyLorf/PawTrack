@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PawTrack — Adoption Management</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🐾</div>
+      <div><span>PawTrack</span><small>Shelter Management</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a class="nav-item" href="dog-profiles.html"><span class="nav-icon">🐕</span> Dog Profiles</a>
+      <a class="nav-item" href="stray-intake.html"><span class="nav-icon">📋</span> Stray Intake</a>
+      <a class="nav-item" href="vet-records.html"><span class="nav-icon">💉</span> Veterinary Records</a>
+      <a class="nav-item active" href="adoptions.html"><span class="nav-icon">💛</span> Adoptions</a>
+      <div class="nav-section-label">Reports</div>
+      <a class="nav-item" href="activities.html"><span class="nav-icon">✅</span> Activities</a>
+      <a class="nav-item" href="analytics.html"><span class="nav-icon">📊</span> Analytics</a>
+      <a class="nav-item" href="admin.html" data-role="admin"><span class="nav-icon">⚙️</span> Admin</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar js-user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name js-user-name">Loading…</div>
+        <div class="user-role js-user-role">—</div>
+      </div>
+      <button class="logout-btn js-logout" title="Sign out">↩</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+      <span class="topbar-title">Adoption Management</span>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addAdoptModal')">+ Add Application</button>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div><div class="stat-value" id="adpTotal">—</div><div class="stat-label">Total Applications</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">⏳</div>
+          <div><div class="stat-value" id="adpPending">—</div><div class="stat-label">Pending Review</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div><div class="stat-value" id="adpCompleted">—</div><div class="stat-label">Completed</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">❌</div>
+          <div><div class="stat-value" id="adpRejected">—</div><div class="stat-label">Rejected</div></div>
+        </div>
+      </div>
+
+      <!-- Guest submissions notice -->
+      <div id="guestNotice" class="alert alert-info" style="margin-bottom:20px;display:none">
+        🌐 <strong id="guestCount">0</strong> new guest adoption inquiry/inquiries from the public page are awaiting review.
+      </div>
+
+      <!-- Filter bar -->
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <div class="search-box" style="flex:1;min-width:200px">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="adpSearch" placeholder="Search applicant, email, dog…"
+                   oninput="renderAdoptions()" style="width:100%"/>
+          </div>
+          <div class="tabs" id="statusTabs">
+            <button class="tab-btn active" data-s="" onclick="setTab(this,'')">All</button>
+            <button class="tab-btn" data-s="Pending"   onclick="setTab(this,'Pending')">Pending</button>
+            <button class="tab-btn" data-s="Approved"  onclick="setTab(this,'Approved')">Approved</button>
+            <button class="tab-btn" data-s="Completed" onclick="setTab(this,'Completed')">Completed</button>
+            <button class="tab-btn" data-s="Rejected"  onclick="setTab(this,'Rejected')">Rejected</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💛 Applications</span>
+          <span id="adpCount" style="font-size:.82rem;color:var(--text-muted)"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Applicant</th><th>Contact</th><th>Dog</th>
+                <th>Reason</th><th>Source</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adpTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Nav -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="dashboard.html"    class="mobile-nav-item"><span class="mn-icon">🏠</span>Home</a>
+    <a href="dog-profiles.html" class="mobile-nav-item"><span class="mn-icon">🐕</span>Dogs</a>
+    <a href="adoptions.html"    class="mobile-nav-item active"><span class="mn-icon">💛</span>Adopt</a>
+    <a href="analytics.html"    class="mobile-nav-item"><span class="mn-icon">📊</span>Stats</a>
+    <a href="activities.html"   class="mobile-nav-item"><span class="mn-icon">✅</span>Tasks</a>
+  </div>
+</nav>
+
+<!-- ADD APPLICATION MODAL -->
+<div class="modal-overlay" id="addAdoptModal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <span class="modal-title">💛 New Adoption Application</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="addAdoptForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Applicant Name <span style="color:var(--danger)">*</span></label>
+            <input type="text" class="form-control" id="aaName" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email <span style="color:var(--danger)">*</span></label>
+            <input type="email" class="form-control" id="aaEmail" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone <span style="color:var(--danger)">*</span></label>
+            <input type="tel" class="form-control" id="aaPhone" placeholder="09xxxxxxxxx" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address</label>
+            <input type="text" class="form-control" id="aaAddress" placeholder="City / Municipality"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dog Applied For</label>
+          <select class="form-control" id="aaDog">
+            <option value="">— Open / No specific preference —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason for Adoption <span style="color:var(--danger)">*</span></label>
+          <textarea class="form-control" id="aaReason" rows="3" required
+                    placeholder="Why do they want to adopt?"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" onclick="saveAdoption()">💾 Save Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW APPLICATION MODAL -->
+<div class="modal-overlay" id="viewAdoptModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <span class="modal-title">📋 Application Detail</span>
+      <button class="modal-close" data-modal-close>✕</button>
+    </div>
+    <div class="modal-body" id="viewAdoptBody"></div>
+    <div class="modal-footer" id="viewAdoptFooter"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  PawTrack.requireAuth();
+  initSidebar();
+  initUserBar();
+  initModals();
+
+  let currentStatus = '';
+
+  // Populate dog select
+  PawTrack.getAll('dogs').filter(d => d.status === 'Available').forEach(d => {
+    const o = document.createElement('option');
+    o.value = d.id; o.textContent = `${d.emoji} ${d.name} — ${d.breed}`;
+    document.getElementById('aaDog').appendChild(o);
+  });
+
+  function setTab(btn, status) {
+    document.querySelectorAll('#statusTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentStatus = status;
+    renderAdoptions();
+  }
+
+  function renderAdoptions() {
+    const q   = document.getElementById('adpSearch').value.toLowerCase();
+    const all = PawTrack.getAll('adoptions');
+
+    // Stats
+    document.getElementById('adpTotal').textContent    = all.length;
+    document.getElementById('adpPending').textContent  = all.filter(a => a.status === 'Pending').length;
+    document.getElementById('adpCompleted').textContent= all.filter(a => a.status === 'Completed').length;
+    document.getElementById('adpRejected').textContent = all.filter(a => a.status === 'Rejected').length;
+
+    // Guest notice
+    const guestPending = all.filter(a => a.source === 'guest' && a.status === 'Pending');
+    if (guestPending.length) {
+      document.getElementById('guestNotice').style.display = 'flex';
+      document.getElementById('guestCount').textContent = guestPending.length;
+    } else {
+      document.getElementById('guestNotice').style.display = 'none';
+    }
+
+    const filtered = all.filter(a => {
+      const dog  = PawTrack.getById('dogs', a.dogId);
+      const name = dog ? dog.name.toLowerCase() : '';
+      const matchS = !currentStatus || a.status === currentStatus;
+      const matchQ = !q || a.applicant.toLowerCase().includes(q) ||
+                         a.email.toLowerCase().includes(q) || name.includes(q);
+      return matchS && matchQ;
+    }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    document.getElementById('adpCount').textContent = `${filtered.length} application(s)`;
+
+    document.getElementById('adpTableBody').innerHTML = filtered.length
+      ? filtered.map(a => {
+          const dog = PawTrack.getById('dogs', a.dogId);
+          const srcBadge = a.source === 'guest'
+            ? '<span class="badge badge-purple">Guest</span>'
+            : '<span class="badge badge-gray">Admin</span>';
+          const actions = a.status === 'Pending' ? `
+            <button class="btn btn-success btn-sm" onclick="updateStatus('${a.id}','Approved')">Approve</button>
+            <button class="btn btn-danger btn-sm"  onclick="updateStatus('${a.id}','Rejected')">Reject</button>` :
+          a.status === 'Approved' ? `
+            <button class="btn btn-primary btn-sm" onclick="updateStatus('${a.id}','Completed')">Complete</button>
+            <button class="btn btn-danger btn-sm"  onclick="updateStatus('${a.id}','Rejected')">Reject</button>` : '';
+          return `<tr>
+            <td style="white-space:nowrap;font-size:.83rem">${fmtDate(a.date)}</td>
+            <td>
+              <div style="font-weight:600">${a.applicant}</div>
+              <div style="font-size:.78rem;color:var(--text-muted)">${a.address||''}</div>
+            </td>
+            <td style="font-size:.83rem">
+              <div>${a.email}</div>
+              <div style="color:var(--text-muted)">${a.phone}</div>
+            </td>
+            <td>${dog ? `<strong>${dog.emoji} ${dog.name}</strong>` : '<span style="color:var(--text-muted)">Any / Open</span>'}</td>
+            <td style="font-size:.82rem;color:var(--text-muted);max-width:160px">${a.reason}</td>
+            <td>${srcBadge}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td>
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
+                <button class="btn btn-secondary btn-sm" onclick="viewAdoption('${a.id}')">View</button>
+                ${actions}
+              </div>
+            </td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">💛</div><p>No applications found.</p></div></td></tr>`;
+  }
+
+  function updateStatus(id, status) {
+    const a = PawTrack.getById('adoptions', id);
+    PawTrack.update('adoptions', id, { status });
+    // If completed, mark the dog as Adopted
+    if (status === 'Completed' && a.dogId) {
+      PawTrack.update('dogs', a.dogId, { status: 'Adopted' });
+    }
+    // If rejected after being approved, revert dog to Available
+    if (status === 'Rejected' && a.dogId) {
+      const dog = PawTrack.getById('dogs', a.dogId);
+      if (dog && dog.status === 'Adopted') PawTrack.update('dogs', a.dogId, { status: 'Available' });
+    }
+    showToast(`Application ${status.toLowerCase()}! 🐾`, status === 'Rejected' ? 'danger' : 'success');
+    renderAdoptions();
+  }
+
+  function viewAdoption(id) {
+    const a   = PawTrack.getById('adoptions', id);
+    const dog = PawTrack.getById('dogs', a.dogId);
+    document.getElementById('viewAdoptBody').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div><span class="form-label">Applicant</span><p style="color:var(--text);font-weight:600">${a.applicant}</p></div>
+        <div><span class="form-label">Date</span><p style="color:var(--text)">${fmtDate(a.date)}</p></div>
+        <div><span class="form-label">Email</span><p style="color:var(--text)">${a.email}</p></div>
+        <div><span class="form-label">Phone</span><p style="color:var(--text)">${a.phone}</p></div>
+        <div><span class="form-label">Address</span><p style="color:var(--text)">${a.address||'—'}</p></div>
+        <div><span class="form-label">Status</span>${statusBadge(a.status)}</div>
+      </div>
+      <div class="form-group">
+        <span class="form-label">Dog Applied For</span>
+        <p style="color:var(--text)">${dog ? `${dog.emoji} ${dog.name} — ${dog.breed}` : 'Open / No preference'}</p>
+      </div>
+      <div class="form-group">
+        <span class="form-label">Reason for Adoption</span>
+        <div style="background:var(--surface-2);border-radius:8px;padding:12px;font-size:.88rem;color:var(--text);line-height:1.6">${a.reason}</div>
+      </div>
+      <div style="margin-top:8px">${a.source === 'guest' ?
+        '<span class="badge badge-purple">🌐 Submitted via Public Page</span>' :
+        '<span class="badge badge-gray">📋 Added by Staff</span>'}</div>`;
+    const footer = document.getElementById('viewAdoptFooter');
+    footer.innerHTML = `<button class="btn btn-secondary" data-modal-close>Close</button>`;
+    if (a.status === 'Pending') {
+      footer.innerHTML += `
+        <button class="btn btn-success" onclick="updateStatus('${id}','Approved');closeModal('viewAdoptModal')">✅ Approve</button>
+        <button class="btn btn-danger"  onclick="updateStatus('${id}','Rejected');closeModal('viewAdoptModal')">❌ Reject</button>`;
+    } else if (a.status === 'Approved') {
+      footer.innerHTML += `
+        <button class="btn btn-primary" onclick="updateStatus('${id}','Completed');closeModal('viewAdoptModal')">🎉 Complete</button>`;
+    }
+    openModal('viewAdoptModal');
+  }
+
+  function saveAdoption() {
+    const name   = document.getElementById('aaName').value.trim();
+    const email  = document.getElementById('aaEmail').value.trim();
+    const phone  = document.getElementById('aaPhone').value.trim();
+    const reason = document.getElementById('aaReason').value.trim();
+    if (!name || !email || !phone || !reason) { showToast('Please fill in required fields.','warning'); return; }
+    PawTrack.add('adoptions', {
+      id:        PawTrack.genId('adp'),
+      dogId:     document.getElementById('aaDog').value || '',
+      applicant: name, email, phone,
+      address:   document.getElementById('aaAddress').value.trim(),
+      reason, status: 'Pending',
+      date:      PawTrack.today(),
+      source:    'admin',
+    });
+    closeModal('addAdoptModal');
+    document.getElementById('addAdoptForm').reset();
+    showToast('Application added! 💛', 'success');
+    renderAdoptions();
+  }
+
+  renderAdoptions();
+</script>
+</body>
+</html>

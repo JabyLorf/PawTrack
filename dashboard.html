@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PawTrack — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🐾</div>
+      <div><span>PawTrack</span><small>Shelter Management</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-item active" href="dashboard.html">
+        <span class="nav-icon">🏠</span> Dashboard
+      </a>
+      <a class="nav-item" href="dog-profiles.html">
+        <span class="nav-icon">🐕</span> Dog Profiles
+      </a>
+      <a class="nav-item" href="stray-intake.html">
+        <span class="nav-icon">📋</span> Stray Intake
+      </a>
+      <a class="nav-item" href="vet-records.html">
+        <span class="nav-icon">💉</span> Veterinary Records
+      </a>
+      <a class="nav-item" href="adoptions.html">
+        <span class="nav-icon">💛</span> Adoptions
+        <span class="nav-badge" id="pendingBadge" style="display:none">0</span>
+      </a>
+      <div class="nav-section-label">Reports</div>
+      <a class="nav-item" href="activities.html">
+        <span class="nav-icon">✅</span> Activities
+      </a>
+      <a class="nav-item" href="analytics.html">
+        <span class="nav-icon">📊</span> Analytics
+      </a>
+      <a class="nav-item" href="admin.html" data-role="admin">
+        <span class="nav-icon">⚙️</span> Admin
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar js-user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name js-user-name">Loading…</div>
+        <div class="user-role js-user-role">—</div>
+      </div>
+      <button class="logout-btn js-logout" title="Sign out">↩</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main-content">
+    <header class="topbar">
+      <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+      <span class="topbar-title">Dashboard</span>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.location.href='activities.html'" title="Today's Tasks">✅
+          <span class="notif-dot" id="taskDot" style="display:none"></span>
+        </button>
+        <button class="icon-btn" onclick="window.location.href='adoptions.html'" title="Pending Adoptions">💛
+          <span class="notif-dot" id="adoptDot" style="display:none"></span>
+        </button>
+        <a href="index.html" class="icon-btn" title="Public Page">🌐</a>
+      </div>
+    </header>
+
+    <main class="page-body">
+
+      <!-- Welcome banner -->
+      <div id="welcomeBanner" class="card" style="margin-bottom:24px;
+           background:linear-gradient(135deg,#1e3a8a,#2563eb);border:none;color:#fff">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div>
+            <h2 style="color:#fff;margin-bottom:4px">Good morning, <span id="greetName">—</span>! 🐾</h2>
+            <p style="color:rgba(255,255,255,.82);margin:0">Here's what's happening at the shelter today.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a href="stray-intake.html" class="btn" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4)">+ Log Intake</a>
+            <a href="dog-profiles.html" class="btn" style="background:#fff;color:var(--primary)">View Dogs</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-icon blue">🐕</div>
+          <div>
+            <div class="stat-value" id="statTotal">—</div>
+            <div class="stat-label">Total Dogs</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div>
+            <div class="stat-value" id="statAvailable">—</div>
+            <div class="stat-label">Available</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">💛</div>
+          <div>
+            <div class="stat-value" id="statPending">—</div>
+            <div class="stat-label">Pending Adoptions</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">🏥</div>
+          <div>
+            <div class="stat-value" id="statMedical">—</div>
+            <div class="stat-label">Medical / Quarantine</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two column layout -->
+      <div class="two-col" style="margin-bottom:24px">
+
+        <!-- Dog list -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🐕 Dogs in Shelter</span>
+            <a href="dog-profiles.html" style="font-size:.82rem;color:var(--primary)">View all →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Breed</th>
+                  <th>Status</th>
+                  <th>Intake</th>
+                </tr>
+              </thead>
+              <tbody id="dogTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+
+          <!-- Today's schedule -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📅 Today's Schedule</span>
+              <a href="activities.html" style="font-size:.82rem;color:var(--primary)">See all →</a>
+            </div>
+            <div id="todaySchedule"></div>
+            <!-- Progress bar -->
+            <div style="margin-top:14px">
+              <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px">
+                <span style="color:var(--text-muted)">Tasks completed</span>
+                <span id="taskProgress" style="font-weight:700">0 / 0</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="taskProgressBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🚨 Alerts</span>
+            </div>
+            <div id="alertsList"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Vaccine reminders -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💉 Upcoming Vaccine / Visit Reminders</span>
+          <a href="vet-records.html" style="font-size:.82rem;color:var(--primary)">Vet Records →</a>
+        </div>
+        <div id="vaccineReminders"></div>
+      </div>
+
+    </main>
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!-- Mobile Nav -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="dashboard.html"   class="mobile-nav-item active"><span class="mn-icon">🏠</span>Home</a>
+    <a href="dog-profiles.html"class="mobile-nav-item"><span class="mn-icon">🐕</span>Dogs</a>
+    <a href="adoptions.html"   class="mobile-nav-item"><span class="mn-icon">💛</span>Adopt</a>
+    <a href="analytics.html"   class="mobile-nav-item"><span class="mn-icon">📊</span>Stats</a>
+    <a href="activities.html"  class="mobile-nav-item"><span class="mn-icon">✅</span>Tasks</a>
+  </div>
+</nav>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  PawTrack.requireAuth();
+  initSidebar();
+  initUserBar();
+
+  const user = PawTrack.currentUser();
+  const s    = PawTrack.stats();
+
+  // Greeting
+  document.getElementById('greetName').textContent = user.name.split(' ')[0];
+
+  // Stats
+  document.getElementById('statTotal').textContent    = s.totalDogs;
+  document.getElementById('statAvailable').textContent= s.available;
+  document.getElementById('statPending').textContent  = s.pendingAdopt;
+  document.getElementById('statMedical').textContent  = s.medical + s.quarantine;
+
+  // Pending badge
+  if (s.pendingAdopt > 0) {
+    const b = document.getElementById('pendingBadge');
+    b.style.display = 'inline'; b.textContent = s.pendingAdopt;
+    document.getElementById('adoptDot').style.display = 'block';
+  }
+
+  // Dog table (most recent 8)
+  const dogs = PawTrack.getAll('dogs').slice(0, 8);
+  document.getElementById('dogTableBody').innerHTML = dogs.map(d => `
+    <tr>
+      <td><strong>${d.emoji} ${d.name}</strong></td>
+      <td style="color:var(--text-muted)">${d.breed}</td>
+      <td>${statusBadge(d.status)}</td>
+      <td style="color:var(--text-muted);font-size:.8rem">${fmtDate(d.intake)}</td>
+    </tr>`).join('');
+
+  // Today's schedule
+  const today     = PawTrack.today();
+  const todayActs = PawTrack.getAll('activities').filter(a => a.date === today);
+  const doneCount = todayActs.filter(a => a.done).length;
+  const typeColors= { Feeding:'#10b981', Exercise:'#3b82f6', Medical:'#ef4444', Grooming:'#f59e0b', Training:'#7c3aed', Observation:'#f97316' };
+
+  document.getElementById('todaySchedule').innerHTML = todayActs.length
+    ? todayActs.slice(0, 5).map(a => `
+        <div class="activity-item">
+          <div class="activity-dot" style="background:${typeColors[a.type]||'#94a3b8'}"></div>
+          <div style="flex:1">
+            <div style="font-size:.87rem;font-weight:600">${a.type} — ${PawTrack.dogName(a.dogId)}</div>
+            <div class="activity-time">${a.time} &bull; ${a.staff}</div>
+          </div>
+          <span class="badge ${a.done ? 'badge-green':'badge-gray'}">${a.done ? 'Done':'Pending'}</span>
+        </div>`).join('')
+    : '<div class="empty-state" style="padding:24px"><div class="empty-icon">📅</div><p>No tasks scheduled today.</p></div>';
+
+  document.getElementById('taskProgress').textContent   = `${doneCount} / ${todayActs.length}`;
+  document.getElementById('taskProgressBar').style.width = todayActs.length
+    ? `${(doneCount / todayActs.length) * 100}%` : '0%';
+  if (todayActs.length - doneCount > 0)
+    document.getElementById('taskDot').style.display = 'block';
+
+  // Alerts
+  const medDogs   = PawTrack.medicalAlerts();
+  const vaccAlerts= PawTrack.vaccineAlerts();
+  const alerts    = [];
+  medDogs.forEach(d => alerts.push({ type:'danger',  msg:`<strong>${d.name}</strong> is under <strong>${d.status}</strong> — needs attention.` }));
+  vaccAlerts.forEach(r => alerts.push({ type:'warning', msg:`<strong>${PawTrack.dogName(r.dogId)}</strong> has a vet visit due on <strong>${fmtDate(r.nextVisit)}</strong>.` }));
+  if (s.pendingAdopt) alerts.push({ type:'info', msg:`<strong>${s.pendingAdopt}</strong> adoption application(s) awaiting review.` });
+  document.getElementById('alertsList').innerHTML = alerts.length
+    ? alerts.map(a => `<div class="alert alert-${a.type}" style="margin-bottom:8px">⚠ ${a.msg}</div>`).join('')
+    : '<div class="empty-state" style="padding:20px"><div class="empty-icon">✅</div><p>No active alerts.</p></div>';
+
+  // Vaccine reminders
+  const vax = PawTrack.vaccineAlerts();
+  document.getElementById('vaccineReminders').innerHTML = vax.length
+    ? `<div class="table-wrap"><table><thead><tr><th>Dog</th><th>Vet</th><th>Last Findings</th><th>Next Visit</th><th>Status</th></tr></thead><tbody>
+        ${vax.map(r => {
+          const dog  = PawTrack.getById('dogs', r.dogId);
+          const days = Math.ceil((new Date(r.nextVisit) - new Date()) / 86400000);
+          const cls  = days < 0 ? 'badge-red' : days <= 7 ? 'badge-amber' : 'badge-blue';
+          const lbl  = days < 0 ? 'Overdue' : days <= 7 ? `In ${days}d` : fmtDate(r.nextVisit);
+          return `<tr>
+            <td><strong>${dog ? dog.emoji+' '+dog.name : r.dogId}</strong></td>
+            <td style="color:var(--text-muted)">${r.vet}</td>
+            <td style="color:var(--text-muted)">${r.findings}</td>
+            <td>${fmtDate(r.nextVisit)}</td>
+            <td><span class="badge ${cls}">${lbl}</span></td>
+          </tr>`;
+        }).join('')}
+      </tbody></table></div>`
+    : '<div class="empty-state" style="padding:24px"><div class="empty-icon">💉</div><p>No upcoming visits in the next 30 days.</p></div>';
+</script>
+</body>
+</html>
